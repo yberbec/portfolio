@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
-import {
-  ABOUT_PARAGRAPHS, CASE_STUDIES, EDUCATION, EMAIL, EXPERIENCE, LANGUAGES_NOTE, PERSONAL_PROJECT, SKILLS
-} from '../data/portfolio.data';
+import { EMAIL } from '../data/portfolio.data';
+import { CONTENT, Content } from '../data/content';
+import { LANG, Lang } from '../i18n/lang';
+import { UI, Ui } from '../i18n/ui';
 
 export interface SearchEntry {
   /** Section label shown above the title, e.g. "Education". */
@@ -29,38 +30,43 @@ function fold(value: string): string {
   return value.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
 }
 
-function buildIndex(): SearchEntry[] {
+function buildIndex(ui: Ui, c: Content): SearchEntry[] {
+  const page = (key: string, path: string[], keywords: string, text: string): SearchEntry =>
+    ({ section: 'Page', title: ui.meta.titles[key], path, keywords, text });
+  const blurb = (path: string) => ui.home.pages.find(p => p.path === path)?.blurb ?? '';
+  // Keywords list both languages so either one finds the page.
   const entries: SearchEntry[] = [
-    { section: 'Page', title: 'Home', path: ['/'], keywords: 'home start dev room welcome', text: 'Software engineer with 7 years of experience building enterprise applications, microservices and integrations. I focus on reliable APIs, maintainable code and production-ready systems.' },
-    { section: 'Page', title: 'Work', path: ['/work'], keywords: 'projects portfolio case studies built', text: 'Things I have built. Case studies from Nespresso and Metro: ' + CASE_STUDIES.map(s => s.title).join(', ') + ', plus a personal job scraping application.' },
-    { section: 'Page', title: 'Experience', path: ['/experience'], keywords: 'jobs career journey worked employment history', text: 'Where I have worked. 7 years in software: ' + EXPERIENCE.map(e => `${e.role} at ${e.company} (${e.dates})`).join('; ') + '.' },
-    { section: 'Page', title: 'About', path: ['/about'], keywords: 'about me bio profile who', text: ABOUT_PARAGRAPHS.join(' ') },
-    { section: 'Page', title: 'Skills', path: ['/skills'], keywords: 'skills toolbox stack technologies tech', text: SKILLS.map(s => `${s.label}: ${s.items}`).join('. ') },
-    { section: 'Page', title: 'Education', path: ['/education'], keywords: 'education degrees school university studies diploma certifications credentials learning', text: 'Education & certifications. ' + EDUCATION.map(e => `${e.title}, ${e.detail} (${e.dates})`).join('. ') + '. ' + LANGUAGES_NOTE },
-    { section: 'Page', title: 'Shipping', path: ['/shipping'], keywords: 'shipping github git commits merges pull requests releases activity contributions open source', text: 'What I shipped: live commits, pushes, merged pull requests and releases from my public GitHub repositories, with a contribution heatmap.' },
-    { section: 'Page', title: 'Music', path: ['/music'], keywords: 'music listening now playing songs last.fm spotify record player', text: 'What I am playing right now: the current or last played track, recent plays and top artists, live from Last.fm.' },
-    { section: 'Page', title: 'Contact', path: ['/contact'], keywords: 'contact email hire reach linkedin github talk', text: `Let's build something that matters. Open to software engineering opportunities in Montréal and beyond. Send me a message through the contact form. ${EMAIL}`.trim() }
+    page('home', ['/'], 'home start dev room welcome accueil bienvenue bureau', ui.home.intro),
+    page('work', ['/work'], 'projects portfolio case studies built projets etudes de cas realisations', blurb('/work') + ' ' + c.caseStudies.map(s => s.title).join(', ') + ', ' + c.personalProject.title + '.'),
+    page('experience', ['/experience'], 'jobs career journey worked employment history emplois carriere parcours', blurb('/experience') + ' ' + c.experience.map(e => `${e.role}, ${e.company} (${e.dates})`).join('; ') + '.'),
+    page('about', ['/about'], 'about me bio profile who a propos profil', c.about.join(' ')),
+    page('skills', ['/skills'], 'skills toolbox stack technologies tech competences outils', c.skills.map(s => `${s.label}: ${s.items}`).join('. ')),
+    page('education', ['/education'], 'education degrees school university studies diploma certifications credentials learning equivalence mifi wes formation diplomes universite', c.education.map(e => `${e.title}, ${e.detail} (${e.dates})${e.recognition ? ', ' + e.recognition.join(', ') : ''}`).join('. ') + '. ' + c.languagesNote),
+    page('shipping', ['/shipping'], 'shipping github git commits merges pull requests releases activity contributions open source activite depots', ui.shipping.lead),
+    page('music', ['/music'], 'music listening now playing songs spotify record player musique ecoute', blurb('/music')),
+    page('contact', ['/contact'], 'contact email hire reach linkedin github talk courriel embauche', `${ui.contact.lead} ${EMAIL}`.trim())
   ];
 
-  for (const s of CASE_STUDIES) {
+  for (const s of c.caseStudies) {
     entries.push({
       section: 'Case study',
       title: s.title,
       path: ['/work', s.id],
-      keywords: s.client + ' project',
-      text: [s.summary, s.context, ...s.contribution, s.outcome, 'Technologies: ' + s.technologies.join(', ')].join(' ')
+      keywords: s.client + ' project projet',
+      text: [s.summary, s.context, ...s.contribution, s.outcome, ui.caseStudy.tech + ': ' + s.technologies.join(', ')].join(' ')
     });
   }
-  entries.push({ section: 'Project', title: PERSONAL_PROJECT.title, path: ['/work'], fragment: PERSONAL_PROJECT.id, keywords: 'personal side project scraper', text: PERSONAL_PROJECT.description + ' ' + PERSONAL_PROJECT.technologies.join(', ') });
+  const p = c.personalProject;
+  entries.push({ section: 'Project', title: p.title, path: ['/work'], fragment: p.id, keywords: 'personal side project scraper projet personnel', text: p.description + ' ' + p.technologies.join(', ') });
 
-  for (const e of EXPERIENCE) {
+  for (const e of c.experience) {
     entries.push({ section: 'Experience', title: `${e.role} @ ${e.company}`, path: ['/experience'], fragment: e.id, keywords: e.location, text: `${e.dates}, ${e.location}. ${e.description} ${e.technologies.join(', ')}` });
   }
-  for (const g of SKILLS) {
+  for (const g of c.skills) {
     entries.push({ section: 'Skills', title: titleCase(g.label), path: ['/skills'], fragment: g.id, text: g.items });
   }
-  for (const item of EDUCATION) {
-    entries.push({ section: item.kind, title: item.title, path: ['/education'], fragment: item.id, keywords: item.kind === 'Education' ? 'education degree university' : 'certification certificate', text: `${item.detail}. ${item.dates}.` });
+  for (const item of c.education) {
+    entries.push({ section: item.kind, title: item.title, path: ['/education'], fragment: item.id, keywords: item.kind === 'Education' ? 'education degree university equivalence mifi wes formation diplome universite' : 'certification certificate', text: `${item.detail}. ${item.dates}.${item.recognition ? ' ' + item.recognition.join('. ') + '.' : ''}` });
   }
   return entries;
 }
@@ -101,21 +107,35 @@ function snippet(text: string, terms: string[]): Segment[] {
   return highlight((start > 0 ? '…' : '') + text.slice(start, end) + (end < text.length ? '…' : ''), terms);
 }
 
+interface IndexedEntry { entry: SearchEntry; title: string; meta: string; text: string; }
+
 @Injectable({ providedIn: 'root' })
 export class SearchService {
-  private readonly index = buildIndex().map(entry => ({
-    entry,
-    title: fold(entry.title),
-    meta: fold(`${entry.section} ${entry.keywords ?? ''}`),
-    text: fold(entry.text)
-  }));
+  /** One index per language, built the first time it is needed. */
+  private readonly indexes = new Map<Lang, IndexedEntry[]>();
+
+  private index(): IndexedEntry[] {
+    const lang = LANG();
+    let index = this.indexes.get(lang);
+    if (!index) {
+      const sections = UI().search.sections;
+      index = buildIndex(UI(), CONTENT()).map(entry => ({
+        entry,
+        title: fold(entry.title),
+        meta: fold(`${entry.section} ${sections[entry.section] ?? ''} ${entry.keywords ?? ''}`),
+        text: fold(entry.text)
+      }));
+      this.indexes.set(lang, index);
+    }
+    return index;
+  }
 
   search(query: string, limit = 8): SearchResult[] {
     const terms = fold(query).split(/\s+/).filter(t => t.length > 0);
     if (!terms.length) return [];
 
     const results: SearchResult[] = [];
-    for (const item of this.index) {
+    for (const item of this.index()) {
       let score = 0;
       let all = true;
       for (const term of terms) {

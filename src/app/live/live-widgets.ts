@@ -1,10 +1,11 @@
 import { Component, ElementRef, afterNextRender, computed, inject, input } from '@angular/core';
-import { ContributionDay, ShipItem } from './github.service';
+import { ContributionDay, ShipItem, shipText } from './github.service';
 import { shortDate, timeAgo } from './live-utils';
+import { locale } from '../i18n/lang';
+import { UI } from '../i18n/ui';
 
 function dayTitle(d: ContributionDay): string {
-  const n = d.count;
-  return `${shortDate(d.date + 'T12:00:00')}: ${n === 0 ? 'no' : n} contribution${n === 1 ? '' : 's'}`;
+  return UI().shipping.dayTitle(shortDate(d.date + 'T12:00:00'), d.count);
 }
 
 /** GitHub-style year grid: one column per week, one square per day. */
@@ -18,7 +19,7 @@ function dayTitle(d: ContributionDay): string {
           <span [style.grid-column]="m.col + 1">{{ m.label }}</span>
         }
       </div>
-      <div class="contrib-grid" role="img" [attr.aria-label]="total() + ' contributions in the last year'">
+      <div class="contrib-grid" role="img" [attr.aria-label]="t().shipping.contributions(total())">
         @for (week of weeks(); track $index) {
           <div class="contrib-week">
             @for (day of week; track $index) {
@@ -32,7 +33,7 @@ function dayTitle(d: ContributionDay): string {
         }
       </div>
     </div>
-    <div class="contrib-legend mono"><span>Less</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>More</span></div>
+    <div class="contrib-legend mono"><span>{{ t().shipping.less }}</span><i data-level="0"></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i><span>{{ t().shipping.more }}</span></div>
   `
 })
 export class ContributionGraphComponent {
@@ -45,6 +46,7 @@ export class ContributionGraphComponent {
     });
   }
 
+  readonly t = UI;
   readonly days = input.required<ContributionDay[]>();
   readonly total = computed(() => this.days().reduce((s, d) => s + d.count, 0));
 
@@ -66,7 +68,7 @@ export class ContributionGraphComponent {
       if (!first) return;
       const month = new Date(first.date + 'T12:00:00').getMonth();
       if (month !== last) {
-        if (col > 0 || week[0]) out.push({ col, label: new Date(first.date + 'T12:00:00').toLocaleString('en', { month: 'short' }) });
+        if (col > 0 || week[0]) out.push({ col, label: new Date(first.date + 'T12:00:00').toLocaleString(locale(), { month: 'short' }) });
         last = month;
       }
     });
@@ -81,19 +83,20 @@ export class ContributionGraphComponent {
   selector: 'app-day-strip',
   standalone: true,
   template: `
-    <div class="day-strip" role="img" [attr.aria-label]="'Contributions per day, ' + range()">
+    <div class="day-strip" role="img" [attr.aria-label]="t().shipping.perDay(range())">
       @for (day of days(); track day.date) {
         <i class="contrib-cell" [attr.data-level]="day.level" [title]="title(day)"></i>
       }
     </div>
-    <p class="day-strip-caption mono">One square a day, {{ range() }}</p>
+    <p class="day-strip-caption mono">{{ t().shipping.oneSquare(range()) }}</p>
   `
 })
 export class DayStripComponent {
+  readonly t = UI;
   readonly days = input.required<ContributionDay[]>();
   readonly range = computed(() => {
     const d = this.days();
-    return d.length ? `${shortDate(d[0].date + 'T12:00:00')} to ${shortDate(d[d.length - 1].date + 'T12:00:00')}` : '';
+    return d.length ? UI().shipping.range(shortDate(d[0].date + 'T12:00:00'), shortDate(d[d.length - 1].date + 'T12:00:00')) : '';
   });
   title = dayTitle;
 }
@@ -109,16 +112,18 @@ const ICONS: Record<ShipItem['kind'], string> = { commit: '●', push: '↑', me
         <li>
           <span class="ship-when mono" [title]="item.date">{{ ago(item.date) }}</span>
           <span class="ship-icon" [attr.data-kind]="item.kind" aria-hidden="true">{{ icon(item.kind) }}</span>
-          <a class="ship-text" [href]="item.url" target="_blank" rel="noopener noreferrer"><b>{{ item.repo }}</b> {{ item.title }}</a>
+          <a class="ship-text" [href]="item.url" target="_blank" rel="noopener noreferrer"><b>{{ item.repo }}</b> {{ text(item) }}</a>
         </li>
       } @empty {
-        <li class="ship-empty">Nothing public shipped recently.</li>
+        <li class="ship-empty">{{ t().shipping.nothing }}</li>
       }
     </ol>
   `
 })
 export class ShipFeedComponent {
+  readonly t = UI;
   readonly items = input.required<ShipItem[]>();
   ago = timeAgo;
+  text = shipText;
   icon(kind: ShipItem['kind']): string { return ICONS[kind]; }
 }

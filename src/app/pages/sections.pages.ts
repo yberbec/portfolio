@@ -1,7 +1,9 @@
 import { Component, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LIVE_CONFIG } from '../config';
-import { ABOUT_PARAGRAPHS, EDUCATION, EMAIL, EXPERIENCE, GITHUB_URL, LANGUAGES_NOTE, LINKEDIN_URL, SKILLS } from '../data/portfolio.data';
+import { EMAIL, GITHUB_URL, LINKEDIN_URL } from '../data/portfolio.data';
+import { CONTENT } from '../data/content';
+import { UI } from '../i18n/ui';
 
 @Component({
   selector: 'app-experience-page',
@@ -9,9 +11,9 @@ import { ABOUT_PARAGRAPHS, EDUCATION, EMAIL, EXPERIENCE, GITHUB_URL, LANGUAGES_N
   imports: [RouterLink],
   template: `
     <section class="content-section section-wrap">
-      <div class="section-heading"><div><p class="eyebrow pixel-font">02 / THE JOURNEY</p><h2>Where I've <span>worked.</span></h2></div><span class="muted mono">7 YEARS IN SOFTWARE</span></div>
+      <div class="section-heading"><div><p class="eyebrow pixel-font">{{ t().experience.eyebrow }}</p><h2>{{ t().experience.title[0] }}<span>{{ t().experience.title[1] }}</span></h2></div><span class="muted mono">{{ t().experience.side }}</span></div>
       <div class="timeline">
-        @for (job of jobs; track job.id) {
+        @for (job of content().experience; track job.id) {
           <article class="timeline-item" [id]="job.id">
             <div class="timeline-date mono">{{ job.dates }}<br>{{ job.location }}</div>
             <div>
@@ -29,7 +31,8 @@ import { ABOUT_PARAGRAPHS, EDUCATION, EMAIL, EXPERIENCE, GITHUB_URL, LANGUAGES_N
   `
 })
 export class ExperiencePage {
-  readonly jobs = EXPERIENCE;
+  readonly t = UI;
+  readonly content = CONTENT;
 }
 
 @Component({
@@ -37,16 +40,17 @@ export class ExperiencePage {
   standalone: true,
   template: `
     <section class="content-section about-section section-wrap">
-      <div><p class="eyebrow pixel-font">03 / A LITTLE ABOUT ME</p><h2>Backend by craft.<br><span>Curious by nature.</span></h2></div>
+      <div><p class="eyebrow pixel-font">{{ t().about.eyebrow }}</p><h2>{{ t().about.title[0] }}<br><span>{{ t().about.title[1] }}</span></h2></div>
       <div class="about-copy">
-        @for (p of paragraphs; track $index) {<p>{{ p }}</p>}
-        <div class="stats"><div><strong>7+</strong><span>YEARS EXPERIENCE</span></div><div><strong>Java</strong><span>CORE SPECIALTY</span></div><div><strong>MTL</strong><span>BASED IN CANADA</span></div></div>
+        @for (p of content().about; track $index) {<p>{{ p }}</p>}
+        <div class="stats">@for (stat of t().about.stats; track $index) {<div><strong>{{ stat[0] }}</strong><span>{{ stat[1] }}</span></div>}</div>
       </div>
     </section>
   `
 })
 export class AboutPage {
-  readonly paragraphs = ABOUT_PARAGRAPHS;
+  readonly t = UI;
+  readonly content = CONTENT;
 }
 
 @Component({
@@ -54,9 +58,9 @@ export class AboutPage {
   standalone: true,
   template: `
     <section class="content-section section-wrap stack-section">
-      <div class="section-heading"><div><p class="eyebrow pixel-font">04 / MY TOOLBOX</p><h2>Technologies I <span>work with.</span></h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow pixel-font">{{ t().skills.eyebrow }}</p><h2>{{ t().skills.title[0] }}<span>{{ t().skills.title[1] }}</span></h2></div></div>
       <div class="stack-grid">
-        @for (group of skills; track group.id) {
+        @for (group of content().skills; track group.id) {
           <div [id]="group.id"><b>{{ group.label }}</b><p>{{ group.items }}</p>@if (group.note) {<small>{{ group.note }}</small>}</div>
         }
       </div>
@@ -64,7 +68,8 @@ export class AboutPage {
   `
 })
 export class SkillsPage {
-  readonly skills = SKILLS;
+  readonly t = UI;
+  readonly content = CONTENT;
 }
 
 @Component({
@@ -72,24 +77,29 @@ export class SkillsPage {
   standalone: true,
   template: `
     <section class="content-section section-wrap education-section">
-      <div class="section-heading"><div><p class="eyebrow pixel-font">05 / LEARNING & CREDENTIALS</p><h2>Education & <span>certifications.</span></h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow pixel-font">{{ t().education.eyebrow }}</p><h2>{{ t().education.title[0] }}<span>{{ t().education.title[1] }}</span></h2></div></div>
       <div class="education-grid">
-        @for (item of items; track item.id) {
+        @for (item of content().education; track item.id) {
           <div class="education-card" [id]="item.id">
             <span class="project-meta mono">{{ item.dates }}</span><h3>{{ item.title }}</h3><p>{{ item.detail }}</p>
+            @if (item.recognition?.length) {
+              <ul class="recognition" [attr.aria-label]="t().education.equivalences">
+                @for (r of item.recognition; track r) { <li>✓ {{ r }}</li> }
+              </ul>
+            }
             @if (item.verifyUrl) {
-              <a class="button secondary verify-link" [href]="item.verifyUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Verify ' + item.title + ' credential (opens in a new tab)'">✓ Verify credential ↗</a>
+              <a class="button secondary verify-link" [href]="item.verifyUrl" target="_blank" rel="noopener noreferrer" [attr.aria-label]="t().education.verifyAria(item.title)">{{ t().education.verify }}</a>
             }
           </div>
         }
       </div>
-      <p class="education-note">{{ note }}</p>
+      <p class="education-note">{{ content().languagesNote }}</p>
     </section>
   `
 })
 export class EducationPage {
-  readonly items = EDUCATION;
-  readonly note = LANGUAGES_NOTE;
+  readonly t = UI;
+  readonly content = CONTENT;
 }
 
 @Component({
@@ -98,29 +108,29 @@ export class EducationPage {
   template: `
     <section class="contact-section">
       <div class="section-wrap contact-inner">
-        <p class="eyebrow pixel-font">06 / HAVE A PROJECT IN MIND?</p>
-        <h2>Let's build something<br><span>that matters.</span></h2>
-        <p>Open to software engineering opportunities and interesting engineering conversations in Montréal and beyond.</p>
+        <p class="eyebrow pixel-font">{{ t().contact.eyebrow }}</p>
+        <h2>{{ t().contact.title[0] }}<br><span>{{ t().contact.title[1] }}</span></h2>
+        <p>{{ t().contact.lead }}</p>
         @if (formEnabled) {
           @if (status() === 'sent') {
             <div class="contact-sent" role="status">
-              <strong>Message sent ✓</strong>
-              <p>Thanks! I'll get back to you soon.</p>
-              <button class="text-link" type="button" (click)="status.set('idle')">Send another message</button>
+              <strong>{{ t().contact.sent }}</strong>
+              <p>{{ t().contact.thanks }}</p>
+              <button class="text-link" type="button" (click)="status.set('idle')">{{ t().contact.another }}</button>
             </div>
           } @else {
             <form class="contact-form" (submit)="send($event)">
               <div class="contact-form-row">
-                <label>Name<input name="name" type="text" required maxlength="100" autocomplete="name" /></label>
-                <label>Email<input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
+                <label>{{ t().contact.name }}<input name="name" type="text" required maxlength="100" autocomplete="name" /></label>
+                <label>{{ t().contact.email }}<input name="email" type="email" required maxlength="200" autocomplete="email" /></label>
               </div>
-              <label>Message<textarea name="message" required rows="5" maxlength="5000"></textarea></label>
+              <label>{{ t().contact.message }}<textarea name="message" required rows="5" maxlength="5000"></textarea></label>
               <!-- Honeypot: real people leave this empty, bots fill it in. -->
               <input class="contact-botcheck" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true" />
               <div class="contact-actions">
-                <button class="button primary" type="submit" [disabled]="status() === 'sending'">{{ status() === 'sending' ? 'Sending…' : 'Send message ↗' }}</button>
+                <button class="button primary" type="submit" [disabled]="status() === 'sending'">{{ status() === 'sending' ? t().contact.sending : t().contact.send }}</button>
                 @if (status() === 'error') {
-                  <span class="contact-error" role="alert">Couldn't send it. Please try again{{ email ? ' or email me directly' : '' }}.</span>
+                  <span class="contact-error" role="alert">{{ t().contact.error(!!email) }}</span>
                 }
               </div>
             </form>
@@ -128,8 +138,8 @@ export class EducationPage {
         }
         @if (email) {
           <div class="contact-actions">
-            <button class="button" [class.primary]="!formEnabled" [class.secondary]="formEnabled" type="button" (click)="copyEmail()">{{ copied() ? 'Email copied ✓' : 'Copy my email ↗' }}</button>
-            <a class="button secondary" [href]="'mailto:' + email">Send an email</a>
+            <button class="button" [class.primary]="!formEnabled" [class.secondary]="formEnabled" type="button" (click)="copyEmail()">{{ copied() ? t().contact.copied : t().contact.copy }}</button>
+            <a class="button secondary" [href]="'mailto:' + email">{{ t().contact.sendEmail }}</a>
           </div>
         }
         <div class="contact-socials"><a [href]="linkedInUrl" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a><a [href]="githubUrl" target="_blank" rel="noopener noreferrer">GitHub ↗</a>@if (email) {<span>{{ email }}</span>}</div>
@@ -138,6 +148,7 @@ export class EducationPage {
   `
 })
 export class ContactPage {
+  readonly t = UI;
   readonly email = EMAIL;
   readonly formEnabled = !!LIVE_CONFIG.contact.web3formsKey;
   readonly linkedInUrl = LINKEDIN_URL;

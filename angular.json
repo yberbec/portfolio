@@ -32,6 +32,7 @@
         },
         "serve": {
           "builder": "@angular/build:dev-server",
+          "options": { "proxyConfig": "proxy.conf.json" },
           "configurations": {
             "development": { "buildTarget": "yahya-pixel-portfolio:build:development" },
             "production": { "buildTarget": "yahya-pixel-portfolio:build:production" }

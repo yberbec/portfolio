@@ -1,6 +1,7 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { LIVE_CONFIG } from '../config';
 import { cachedJson, cityHour, cityTime } from './live-utils';
+import { UI } from '../i18n/ui';
 
 export type Sky = 'clear' | 'cloudy' | 'fog' | 'rain' | 'snow' | 'storm';
 
@@ -18,8 +19,6 @@ function skyFor(code: number): Sky {
   return 'rain';
 }
 
-const LABELS: Record<Sky, string> = { clear: 'clear', cloudy: 'cloudy', fog: 'foggy', rain: 'rain', snow: 'snow', storm: 'storm' };
-
 @Injectable({ providedIn: 'root' })
 export class WeatherService {
   readonly city = LIVE_CONFIG.location.city;
@@ -29,9 +28,12 @@ export class WeatherService {
   readonly isDay = signal(cityHour() >= 7 && cityHour() < 19);
   readonly time = signal(cityTime());
 
+  /** The sky in words, in the current language (e.g. "cloudy" / "nuageux"). */
+  readonly skyLabel = computed(() => UI().weather.sky[this.sky()]);
+
   readonly label = computed(() => {
     const t = this.temperature();
-    return `${this.city} ${this.time()}` + (t === null ? '' : ` · ${Math.round(t)}°C ${LABELS[this.sky()]}`);
+    return `${this.city} ${this.time()}` + (t === null ? '' : ` · ${Math.round(t)}°C ${this.skyLabel()}`);
   });
 
   private started = false;

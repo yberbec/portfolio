@@ -1,0 +1,7 @@
+{
+  "/api": {
+    "target": "https://yberbeche.pages.dev",
+    "secure": true,
+    "changeOrigin": true
+  }
+}

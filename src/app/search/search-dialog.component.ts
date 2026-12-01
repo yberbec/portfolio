@@ -1,6 +1,7 @@
 import { AfterViewInit, Component, ElementRef, computed, inject, output, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { SearchResult, SearchService } from './search.service';
+import { UI } from '../i18n/ui';
 
 @Component({
   selector: 'app-search-dialog',
@@ -8,14 +9,14 @@ import { SearchResult, SearchService } from './search.service';
   template: `
     <div class="search-overlay" (click)="close.emit()">
       <section class="search-dialog" role="dialog" aria-modal="true" aria-labelledby="search-title" (click)="$event.stopPropagation()">
-        <h2 id="search-title">Search</h2>
-        <p class="search-sub">Search the site</p>
+        <h2 id="search-title">{{ t().search.title }}</h2>
+        <p class="search-sub">{{ t().search.sub }}</p>
         <div class="search-row">
           <input
             #input
             class="search-input"
             type="search"
-            placeholder="Try “education”, “Spring Boot”, “Nespresso”…"
+            [placeholder]="t().search.placeholder"
             autocomplete="off"
             spellcheck="false"
             role="combobox"
@@ -25,13 +26,13 @@ import { SearchResult, SearchService } from './search.service';
             [value]="query()"
             (input)="onInput($event)"
             (keydown)="onKeydown($event)" />
-          <button class="search-close" type="button" (click)="close.emit()">Close</button>
+          <button class="search-close" type="button" (click)="close.emit()">{{ t().search.close }}</button>
         </div>
 
         @if (query().trim()) {
-          <p class="search-count" aria-live="polite">{{ results().length }} {{ results().length === 1 ? 'result' : 'results' }}.</p>
+          <p class="search-count" aria-live="polite">{{ t().search.results(results().length) }}</p>
         } @else {
-          <p class="search-count muted">Type a keyword. <kbd>↑</kbd> <kbd>↓</kbd> to move, <kbd>Enter</kbd> to open, <kbd>Esc</kbd> to close.</p>
+          <p class="search-count muted">{{ t().search.help[0] }} <kbd>↑</kbd> <kbd>↓</kbd> {{ t().search.help[1] }} <kbd>Enter</kbd> {{ t().search.help[2] }} <kbd>Esc</kbd> {{ t().search.help[3] }}</p>
         }
 
         <ul class="search-results" id="search-results" role="listbox">
@@ -44,7 +45,7 @@ import { SearchResult, SearchService } from './search.service';
               [attr.aria-selected]="i === active()"
               (mouseenter)="active.set(i)"
               (click)="open(result)">
-              <span class="search-card-section mono">{{ result.entry.section }}</span>
+              <span class="search-card-section mono">{{ t().search.sections[result.entry.section] || result.entry.section }}</span>
               <strong class="search-card-title">@for (s of result.titleSegments; track $index) {@if (s.hit) {<mark>{{ s.text }}</mark>} @else {<span>{{ s.text }}</span>}}</strong>
               <p class="search-card-snippet">@for (s of result.snippet; track $index) {@if (s.hit) {<mark>{{ s.text }}</mark>} @else {<span>{{ s.text }}</span>}}</p>
             </li>
@@ -59,6 +60,7 @@ export class SearchDialogComponent implements AfterViewInit {
   private readonly router = inject(Router);
   private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
+  readonly t = UI;
   readonly close = output<void>();
   readonly query = signal('');
   readonly active = signal(0);

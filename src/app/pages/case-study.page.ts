@@ -1,7 +1,8 @@
 import { Component, computed, effect, inject, input } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterLink } from '@angular/router';
-import { CASE_STUDIES } from '../data/portfolio.data';
+import { CONTENT } from '../data/content';
+import { UI } from '../i18n/ui';
 
 @Component({
   selector: 'app-case-study-page',
@@ -9,23 +10,23 @@ import { CASE_STUDIES } from '../data/portfolio.data';
   imports: [RouterLink],
   template: `
     <div class="content-section section-wrap case-study-page-wrap">
-      <a class="text-link back-link" routerLink="/work">← All projects</a>
+      <a class="text-link back-link" routerLink="/work">{{ t().caseStudy.allProjects }}</a>
       @if (study(); as study) {
         <article class="case-study-dialog case-study-page">
           <div class="case-study-dialog-top">
-            <span class="project-meta mono">CASE STUDY {{ study.number }} / {{ study.client }}</span>
+            <span class="project-meta mono">{{ t().caseStudy.caseStudy }} {{ study.number }} / {{ study.client }}</span>
           </div>
-          <p class="eyebrow pixel-font">PROJECT DEEP DIVE</p>
+          <p class="eyebrow pixel-font">{{ t().caseStudy.deepDive }}</p>
           <h2>{{ study.title }}</h2>
           <p class="case-study-lead">{{ study.summary }}</p>
 
           <div class="case-study-detail-grid">
             <section class="case-study-block">
-              <h3>Context</h3>
+              <h3>{{ t().caseStudy.context }}</h3>
               <p>{{ study.context }}</p>
             </section>
             <section class="case-study-block">
-              <h3>My contributions</h3>
+              <h3>{{ t().caseStudy.contributions }}</h3>
               <ul>
                 @for (item of study.contribution; track item) {
                   <li>{{ item }}</li>
@@ -50,12 +51,12 @@ import { CASE_STUDIES } from '../data/portfolio.data';
           </section>
 
           <section class="case-study-block outcome-block">
-            <h3>Outcome & impact</h3>
+            <h3>{{ t().caseStudy.outcome }}</h3>
             <p>{{ study.outcome }}</p>
           </section>
 
           <section class="case-study-tech-section">
-            <h3>Technologies & tools</h3>
+            <h3>{{ t().caseStudy.tech }}</h3>
             <div class="chips">
               @for (technology of study.technologies; track technology) {
                 <span>{{ technology }}</span>
@@ -64,7 +65,7 @@ import { CASE_STUDIES } from '../data/portfolio.data';
           </section>
 
           @if (study.notes) {
-            <p class="case-study-note"><strong>Scope note:</strong> {{ study.notes }}</p>
+            <p class="case-study-note"><strong>{{ t().caseStudy.scopeNote }}</strong> {{ study.notes }}</p>
           }
           <div class="case-study-dialog-footer">
             @if (prev(); as p) {
@@ -73,26 +74,28 @@ import { CASE_STUDIES } from '../data/portfolio.data';
             @if (next(); as n) {
               <a class="button primary" [routerLink]="['/work', n.id]">{{ n.title }} →</a>
             } @else {
-              <a class="button primary" routerLink="/work">Back to projects ↗</a>
+              <a class="button primary" routerLink="/work">{{ t().caseStudy.backToProjects }}</a>
             }
           </div>
         </article>
       } @else {
-        <div class="section-heading"><div><p class="eyebrow pixel-font">404 / CASE STUDY</p><h2>Project <span>not found.</span></h2></div></div>
-        <a class="button primary" routerLink="/work">See all projects ↗</a>
+        <div class="section-heading"><div><p class="eyebrow pixel-font">{{ t().caseStudy.notFoundEyebrow }}</p><h2>{{ t().caseStudy.notFound[0] }}<span>{{ t().caseStudy.notFound[1] }}</span></h2></div></div>
+        <a class="button primary" routerLink="/work">{{ t().caseStudy.seeAll }}</a>
       }
     </div>
   `
 })
 export class CaseStudyPage {
+  readonly t = UI;
   readonly id = input<string>('');
-  private readonly index = computed(() => CASE_STUDIES.findIndex(s => s.id === this.id()));
-  readonly study = computed(() => CASE_STUDIES[this.index()] ?? null);
-  readonly prev = computed(() => (this.index() > 0 ? CASE_STUDIES[this.index() - 1] : null));
-  readonly next = computed(() => (this.index() >= 0 && this.index() < CASE_STUDIES.length - 1 ? CASE_STUDIES[this.index() + 1] : null));
+  private readonly studies = computed(() => CONTENT().caseStudies);
+  private readonly index = computed(() => this.studies().findIndex(s => s.id === this.id()));
+  readonly study = computed(() => this.studies()[this.index()] ?? null);
+  readonly prev = computed(() => (this.index() > 0 ? this.studies()[this.index() - 1] : null));
+  readonly next = computed(() => (this.index() >= 0 && this.index() < this.studies().length - 1 ? this.studies()[this.index() + 1] : null));
 
   constructor() {
     const title = inject(Title);
-    effect(() => title.setTitle((this.study()?.title ?? 'Project not found') + ' · Yahya Berbeche'));
+    effect(() => title.setTitle((this.study()?.title ?? UI().meta.notFound) + ' · Yahya Berbeche'));
   }
 }

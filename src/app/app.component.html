@@ -1,17 +1,24 @@
 <div class="site-shell">
   <header class="topbar">
-    <a class="brand pixel-font" routerLink="/" aria-label="Yahya Berbeche home">YB<span class="cursor">_</span></a>
-    <nav aria-label="Main navigation">
-      @for (item of nav; track item.path) {
+    <a class="brand pixel-font" routerLink="/" [attr.aria-label]="t().shell.home">YB<span class="cursor">_</span></a>
+    <nav [attr.aria-label]="t().shell.mainNav">
+      @for (item of nav(); track item.path) {
         <a [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">{{ item.label }}</a>
       }
     </nav>
     <div class="topbar-actions">
-      <button class="search-trigger" type="button" (click)="openSearch()" aria-label="Search the site (press /)">
-        <span class="search-trigger-icon" aria-hidden="true">⌕</span><span class="search-trigger-label">Search</span><kbd>/</kbd>
+      <button class="search-trigger" type="button" (click)="openSearch()" [attr.aria-label]="t().shell.searchAria">
+        <span class="search-trigger-icon" aria-hidden="true">⌕</span><span class="search-trigger-label">{{ t().shell.search }}</span><kbd>/</kbd>
       </button>
-      <div class="theme-switch" role="radiogroup" aria-label="Theme">
-        @for (option of themes; track option.mode) {
+      <div class="theme-switch lang-switch" role="radiogroup" [attr.aria-label]="t().shell.language">
+        @for (code of langs; track code) {
+          <button type="button" role="radio" [attr.lang]="code" [attr.aria-checked]="lang() === code" [class.on]="lang() === code" (click)="setLang(code)" [title]="code === 'fr' ? 'Français' : 'English'" [attr.aria-label]="code === 'fr' ? 'Français' : 'English'">
+            <span class="theme-icon">{{ code.toUpperCase() }}</span>
+          </button>
+        }
+      </div>
+      <div class="theme-switch" role="radiogroup" [attr.aria-label]="t().shell.theme">
+        @for (option of themes(); track option.mode) {
           <button type="button" role="radio" [attr.aria-checked]="theme.mode() === option.mode" [class.on]="theme.mode() === option.mode" (click)="theme.set(option.mode)" [title]="option.title" [attr.aria-label]="option.label">
             <span class="theme-icon" aria-hidden="true">{{ option.icon }}</span><span class="theme-text">{{ option.label }}</span>
           </button>
@@ -28,5 +35,5 @@
     <app-search-dialog (close)="closeSearch()" />
   }
 
-  <footer class="footer section-wrap"><a class="brand pixel-font" routerLink="/">YB<span class="cursor">_</span></a><span class="mono">DESIGNED & BUILT WITH ANGULAR · MONTRÉAL, QC</span><a href="#" class="mono" (click)="$event.preventDefault(); scrollTop()">BACK TO TOP ↑</a></footer>
+  <footer class="footer section-wrap"><a class="brand pixel-font" routerLink="/">YB<span class="cursor">_</span></a><span class="mono">{{ t().shell.footer }}</span><a href="#" class="mono" (click)="$event.preventDefault(); scrollTop()">{{ t().shell.backToTop }}</a></footer>
 </div>

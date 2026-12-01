@@ -1,15 +1,21 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { LIVE_CONFIG } from '../config';
 import { LoadState, cachedJson } from './live-utils';
+import { UI } from '../i18n/ui';
 
 export interface ContributionDay { date: string; count: number; level: 0 | 1 | 2 | 3 | 4; }
 
 export type ShipKind = 'commit' | 'push' | 'merge' | 'release' | 'repo';
 
+export type ShipVerb = 'push' | 'merge' | 'release' | 'tag' | 'repo';
+
 export interface ShipItem {
   kind: ShipKind;
   repo: string;
+  /** A commit message as written, or the subject of `verb` (branch, "#12: title", release name, tag). */
   title: string;
+  /** Set when the text is generated rather than written by me, so it can be phrased in the current language. */
+  verb?: ShipVerb;
   url: string;
   date: string;
 }
@@ -125,21 +131,21 @@ function toShipItems(e: GhEvent): ShipItem[] {
   switch (e.type) {
     case 'PushEvent': {
       const branch = e.payload.ref?.replace('refs/heads/', '') ?? 'main';
-      return [{ kind: 'push', repo, title: `pushed to ${branch}`, url: `${repoUrl}/tree/${branch}`, date: e.created_at }];
+      return [{ kind: 'push', repo, verb: 'push', title: branch, url: `${repoUrl}/tree/${branch}`, date: e.created_at }];
     }
     case 'PullRequestEvent': {
       const pr = e.payload.pull_request;
       if (!pr || e.payload.action !== 'closed' || pr.merged === false) return [];
-      return [{ kind: 'merge', repo, title: `merged #${pr.number}: ${pr.title}`, url: pr.html_url, date: e.created_at }];
+      return [{ kind: 'merge', repo, verb: 'merge', title: `#${pr.number}: ${pr.title}`, url: pr.html_url, date: e.created_at }];
     }
     case 'ReleaseEvent': {
       const rel = e.payload.release;
       if (!rel || e.payload.action !== 'published') return [];
-      return [{ kind: 'release', repo, title: `released ${rel.name || rel.tag_name}`, url: rel.html_url, date: e.created_at }];
+      return [{ kind: 'release', repo, verb: 'release', title: rel.name || rel.tag_name, url: rel.html_url, date: e.created_at }];
     }
     case 'CreateEvent':
-      if (e.payload.ref_type === 'repository') return [{ kind: 'repo', repo, title: 'created the repository', url: repoUrl, date: e.created_at }];
-      if (e.payload.ref_type === 'tag') return [{ kind: 'release', repo, title: `tagged ${e.payload.ref}`, url: `${repoUrl}/releases`, date: e.created_at }];
+      if (e.payload.ref_type === 'repository') return [{ kind: 'repo', repo, verb: 'repo', title: '', url: repoUrl, date: e.created_at }];
+      if (e.payload.ref_type === 'tag') return [{ kind: 'release', repo, verb: 'tag', title: e.payload.ref ?? '', url: `${repoUrl}/releases`, date: e.created_at }];
       return [];
     default:
       return [];
@@ -152,7 +158,7 @@ function commitItem(repo: string, c: GhCommit): ShipItem {
   return {
     kind: /^Merge /.test(message) ? 'merge' : 'commit',
     repo,
-    title: pr ? `merged #${pr[1]}` : message,
+    ...(pr ? { verb: 'merge' as const, title: `#${pr[1]}` } : { title: message }),
     url: c.html_url,
     date: c.commit.committer?.date ?? c.commit.author?.date ?? ''
   };
@@ -170,4 +176,9 @@ function dedupe(items: ShipItem[]): ShipItem[] {
 
 function isExcluded(repo: string): boolean {
   return LIVE_CONFIG.github.excludeRepos.some(name => name.toLowerCase() === repo.toLowerCase());
+}
+
+/** The feed line for an item, e.g. "pushed to main" / "push sur main", or the commit message itself. */
+export function shipText(item: ShipItem): string {
+  return item.verb ? UI().shipping.verbs[item.verb](item.title) : item.title;
 }

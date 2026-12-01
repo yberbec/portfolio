@@ -42,6 +42,8 @@ export interface EducationItem {
   detail: string;
   /** Public page where anyone can check the credential is genuine. */
   verifyUrl?: string;
+  /** Official Canadian recognitions of a foreign degree (e.g. MIFI, WES). */
+  recognition?: string[];
 }
 
 /** Public contact address (a forwarding alias). Set it in config.ts; empty means none is shown. */
@@ -195,8 +197,8 @@ export const SKILLS: SkillGroup[] = [
 ];
 
 export const EDUCATION: EducationItem[] = [
-  { id: 'master', kind: 'Education', dates: '2019 — 2021', title: "Master's Degree · Software Quality", detail: 'Faculty of Sciences, University of Fez · Morocco' },
-  { id: 'bachelor', kind: 'Education', dates: '2015 — 2019', title: "Bachelor's Degree · Mathematics & Computer Science", detail: 'Faculty of Sciences, University of Fez · Morocco' },
+  { id: 'master', kind: 'Education', dates: '2019 — 2021', title: "Master's Degree · Software Quality", detail: 'Faculty of Sciences, University of Fez · Morocco', recognition: ['MIFI Comparative Evaluation (Québec): equivalent to a master’s degree', 'WES Educational Credential Assessment (IRCC): equivalent to a Canadian master’s degree'] },
+  { id: 'bachelor', kind: 'Education', dates: '2015 — 2019', title: "Bachelor's Degree · Mathematics & Computer Science", detail: 'Faculty of Sciences, University of Fez · Morocco', recognition: ['MIFI Comparative Evaluation (Québec): equivalent to a university bachelor’s degree'] },
   { id: 'oracle-java', kind: 'Certification', dates: '2024', title: 'Oracle Certified Professional', detail: 'Java SE 17 Developer · Oracle', verifyUrl: 'https://catalog-education.oracle.com/ords/certview/sharebadge?id=B5A4F52B6BEAEE96C394853C156D0CED79DF3C6E82B9399A9CB761DF1E011D57' },
   { id: 'scrum-psd', kind: 'Certification', dates: '2024', title: 'Professional Scrum Developer I', detail: 'PSD I · Scrum.org', verifyUrl: 'https://www.credly.com/badges/266924af-1fc3-4a6e-86fc-776bf3a8ff3b' }
 ];

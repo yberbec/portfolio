@@ -7,6 +7,8 @@ import { HISTORY_SIZE, MusicService } from '../live/music.service';
 import { WeatherService } from '../live/weather.service';
 import { DayStripComponent } from '../live/live-widgets';
 import { shortDate, timeAgo } from '../live/live-utils';
+import { shipText } from '../live/github.service';
+import { UI } from '../i18n/ui';
 
 @Component({
   selector: 'app-home-page',
@@ -15,23 +17,23 @@ import { shortDate, timeAgo } from '../live/live-utils';
   template: `
     <section class="hero section-wrap">
       <div class="hero-copy">
-        <div class="status-line"><span class="status-dot"></span> AVAILABLE FOR OPPORTUNITIES <span class="status-location">· MONTRÉAL, CA</span></div>
-        <p class="eyebrow pixel-font">HELLO, WORLD! I'M</p>
+        <div class="status-line"><span class="status-dot"></span> {{ ui().home.status }} <span class="status-location">· MONTRÉAL, CA</span></div>
+        <p class="eyebrow pixel-font">{{ ui().home.hello }}</p>
         <h1>Yahya<br><span>Berbeche</span><span class="period">.</span></h1>
-        <h2>Software Engineer</h2>
-        <p class="intro">Software engineer with 7 years of experience building enterprise applications, microservices and integrations. I focus on reliable APIs, maintainable code and production-ready systems.</p>
+        <h2>{{ ui().home.role }}</h2>
+        <p class="intro">{{ ui().home.intro }}</p>
         <div class="hero-actions">
-          <a class="button primary" routerLink="/work">Explore my work <span>↘</span></a>
-          <a class="text-link" routerLink="/contact">Let's talk <span>↗</span></a>
+          <a class="button primary" routerLink="/work">{{ ui().home.exploreWork }} <span>↘</span></a>
+          <a class="text-link" routerLink="/contact">{{ ui().home.letsTalk }} <span>↗</span></a>
         </div>
         <div class="social-row">
           <a [href]="linkedInUrl" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
           <a [href]="githubUrl" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
-          @if (email) { <a [href]="'mailto:' + email">Email ↗</a> } @else { <a routerLink="/contact">Contact ↗</a> }
+          @if (email) { <a [href]="'mailto:' + email">Email ↗</a> } @else { <a routerLink="/contact">{{ ui().meta.titles['contact'] }} ↗</a> }
         </div>
       </div>
 
-      <div class="pixel-scene" aria-label="Pixel art desk with a computer">
+      <div class="pixel-scene" [attr.aria-label]="ui().home.sceneAria">
         <div class="scene-label pixel-font">DEV ROOM / 001</div>
         <div class="window-frame">
           <div class="window-top"><i></i><i></i><i></i><span>workspace.exe</span></div>
@@ -43,16 +45,16 @@ import { shortDate, timeAgo } from '../live/live-utils';
             <div class="mug"></div><div class="chair"></div>
           </div>
         </div>
-        <div class="scene-caption pixel-font"><span>▲</span> BUILD · LEARN · REPEAT</div>
+        <div class="scene-caption pixel-font"><span>▲</span> {{ ui().home.sceneCaption }}</div>
       </div>
     </section>
 
     <section id="room" class="room-section section-wrap">
       <div class="section-heading">
-        <div><p class="eyebrow pixel-font">INTERACTIVE / EXPLORE MY SPACE</p><h2>Welcome to my <span>dev room.</span></h2></div>
-        <span class="muted mono">CLICK AN OBJECT TO EXPLORE</span>
+        <div><p class="eyebrow pixel-font">{{ ui().home.roomEyebrow }}</p><h2>{{ ui().home.roomTitle[0] }}<span>{{ ui().home.roomTitle[1] }}</span></h2></div>
+        <span class="muted mono">{{ ui().home.roomClick }}</span>
       </div>
-      <p class="room-intro">A little virtual workspace. Pick an object and take a look around.</p>
+      <p class="room-intro">{{ ui().home.roomIntro }}</p>
       <div class="room-game">
         <div class="room-hud"><span class="pixel-font">YB_WORKSPACE.EXE</span><span class="room-live"><i></i> {{ weather.label().toUpperCase() }}</span></div>
         <div class="room-scene" [class.is-night]="!weather.isDay()">
@@ -65,14 +67,14 @@ import { shortDate, timeAgo } from '../live/live-utils';
             </div>
             <div class="window-sill"></div>
           </div>
-          <a class="room-hotspot hotspot-cork" routerLink="/shipping" [attr.aria-label]="'Shipping: ' + shipLabel()">
+          <a class="room-hotspot hotspot-cork" routerLink="/shipping" [attr.aria-label]="ui().home.shippingAria + shipLabel()">
             <span class="cork-pixel"><i></i><i></i><i></i><i></i></span>
             <span class="hotspot-label">{{ shipLabel() }}</span>
           </a>
           <div class="room-shelf"><div class="shelf-books"><i></i><i></i><i></i><i></i><i></i></div><div class="shelf-plants">✦</div></div>
-          <a class="room-hotspot hotspot-books" routerLink="/skills" aria-label="Explore skills"><span class="hotspot-icon">▤</span><span class="hotspot-label">BOOKSHELF</span></a>
+          <a class="room-hotspot hotspot-books" routerLink="/skills" [attr.aria-label]="ui().home.skillsAria"><span class="hotspot-icon">▤</span><span class="hotspot-label">{{ ui().home.bookshelf }}</span></a>
           <div class="room-desk-top"></div><div class="room-desk-leg leg-left"></div><div class="room-desk-leg leg-right"></div>
-          <a class="room-hotspot hotspot-monitor" routerLink="/work" aria-label="Explore projects">
+          <a class="room-hotspot hotspot-monitor" routerLink="/work" [attr.aria-label]="ui().home.projectsAria">
             <span class="monitor-pixel">
               <b>YB</b>
               @if (gh.latest(); as last) {
@@ -83,53 +85,53 @@ import { shortDate, timeAgo } from '../live/live-utils';
             </span>
             <span class="hotspot-label">PROJECTS.EXE</span>
           </a>
-          <a class="room-hotspot hotspot-record" routerLink="/music" [attr.aria-label]="'Music: ' + musicLabel()">
+          <a class="room-hotspot hotspot-record" routerLink="/music" [attr.aria-label]="ui().home.musicAria + musicLabel()">
             <span class="record-pixel" [class.spinning]="music.current()?.nowPlaying"><i></i></span><span class="record-stand"></span>
             <span class="hotspot-label">{{ musicLabel() }}</span>
           </a>
-          <a class="room-hotspot hotspot-laptop" routerLink="/experience" aria-label="Explore work experience"><span class="laptop-pixel"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="hotspot-label">EXPERIENCE</span></a>
-          <a class="room-hotspot hotspot-mug" routerLink="/about" aria-label="Read about Yahya"><span class="mug-pixel">Y</span><span class="hotspot-label">ABOUT ME</span></a>
-          <a class="room-hotspot hotspot-terminal" routerLink="/contact" aria-label="Contact Yahya"><span class="terminal-pixel"><b>&gt;_</b></span><span class="hotspot-label">CONTACT</span></a>
+          <a class="room-hotspot hotspot-laptop" routerLink="/experience" [attr.aria-label]="ui().home.experienceAria"><span class="laptop-pixel"><i></i><i></i><i></i><i></i><i></i><i></i></span><span class="hotspot-label">{{ ui().home.experience }}</span></a>
+          <a class="room-hotspot hotspot-mug" routerLink="/about" [attr.aria-label]="ui().home.aboutAria"><span class="mug-pixel">Y</span><span class="hotspot-label">{{ ui().home.aboutMe }}</span></a>
+          <a class="room-hotspot hotspot-terminal" routerLink="/contact" [attr.aria-label]="ui().home.contactAria"><span class="terminal-pixel"><b>&gt;_</b></span><span class="hotspot-label">{{ ui().home.contact }}</span></a>
           <div class="room-rug"></div><div class="room-chair"></div>
           <div class="room-floor"></div>
           <div class="room-player"><span class="player-head"></span><span class="player-body"></span><span class="player-leg one"></span><span class="player-leg two"></span></div>
         </div>
-        <div class="room-footer"><span>✦ TIP: EXPLORE THE OBJECTS</span><span>MONTRÉAL, CANADA · PIXEL WORKSPACE</span></div>
+        <div class="room-footer"><span>{{ ui().home.roomTip }}</span><span>{{ ui().home.roomPlace }}</span></div>
       </div>
-      <div class="room-hint"><span class="hint-key">↖</span> Each object opens a different page of my portfolio. Press <kbd>/</kbd> to search.</div>
+      <div class="room-hint"><span class="hint-key">↖</span> {{ ui().home.roomHint[0] }}<kbd>/</kbd>{{ ui().home.roomHint[1] }}</div>
     </section>
 
     <section class="content-section section-wrap live-section">
-      <div class="section-heading"><div><p class="eyebrow pixel-font">LIVE / RIGHT NOW</p><h2>What's <span>happening.</span></h2></div><span class="muted mono">UPDATED LIVE</span></div>
+      <div class="section-heading"><div><p class="eyebrow pixel-font">{{ ui().home.liveEyebrow }}</p><h2>{{ ui().home.liveTitle[0] }}<span>{{ ui().home.liveTitle[1] }}</span></h2></div><span class="muted mono">{{ ui().home.updatedLive }}</span></div>
       <div class="live-grid">
         <a class="live-card live-tile" routerLink="/music">
-          <span class="live-tile-label mono">♪ LISTENING</span>
-          @if (!music.configured) {
-            <strong>Record player unplugged</strong><p>Music appears once Last.fm is connected.</p>
+          <span class="live-tile-label mono">{{ ui().home.listening }}</span>
+          @if (!music.configured()) {
+            <strong>{{ ui().home.unplugged }}</strong><p>{{ ui().home.unpluggedText }}</p>
           } @else if (music.current(); as t) {
             <strong>{{ t.name }}</strong>
-            <p>{{ t.artist }} · {{ t.nowPlaying ? 'playing now' : ago(t.playedAt!) }}</p>
+            <p>{{ t.artist }} · {{ t.nowPlaying ? ui().home.playingNow : ago(t.playedAt!) }}</p>
             @if (earlierTracks().length) {
-              <ol class="tile-history" aria-label="Earlier plays">
+              <ol class="tile-history" [attr.aria-label]="ui().home.earlierPlays">
                 @for (e of earlierTracks(); track $index) {
                   <li><b>{{ e.name }}</b> · {{ e.artist }}</li>
                 }
               </ol>
             }
           } @else if (music.state() === 'ready') {
-            <strong>Quiet for now</strong><p>No plays recorded yet.</p>
+            <strong>{{ ui().home.quiet }}</strong><p>{{ ui().home.noPlays }}</p>
           } @else {
-            <strong>…</strong><p>Tuning in</p>
+            <strong>…</strong><p>{{ ui().home.tuningIn }}</p>
           }
           <span class="page-index-arrow" aria-hidden="true">↗</span>
         </a>
         <a class="live-card live-tile" routerLink="/shipping">
-          <span class="live-tile-label mono">⑂ SHIPPING</span>
+          <span class="live-tile-label mono">{{ ui().home.shippingTile }}</span>
           @if (gh.latest(); as last) {
-            <strong>{{ last.repo }} {{ last.title }}</strong>
+            <strong>{{ last.repo }} {{ shipText(last) }}</strong>
             <p>{{ ago(last.date) }}</p>
           } @else {
-            <strong>{{ gh.state() === 'error' ? 'GitHub is resting' : '…' }}</strong><p>Public GitHub activity</p>
+            <strong>{{ gh.state() === 'error' ? ui().home.githubResting : '…' }}</strong><p>{{ ui().home.publicActivity }}</p>
           }
           @if (gh.recentDays().length) {
             <app-day-strip [days]="gh.recentDays()" />
@@ -139,19 +141,19 @@ import { shortDate, timeAgo } from '../live/live-utils';
         <div class="live-card live-tile">
           <span class="live-tile-label mono">◐ {{ weather.city.toUpperCase() }}</span>
           <strong>{{ weather.time() }}@if (weather.temperature() !== null) { · {{ weather.temperature()! | number: '1.0-0' }}°C }</strong>
-          <p>{{ weather.isDay() ? 'Daytime' : 'Night' }} in Montréal, {{ weather.sky() }} skies. The dev room above follows along.</p>
+          <p>{{ ui().home.weatherText(weather.isDay(), weather.city, weather.skyLabel()) }}</p>
         </div>
       </div>
     </section>
 
-    <section class="ticker" aria-label="Technology stack">
+    <section class="ticker" [attr.aria-label]="ui().home.techStack">
       <div>JAVA <b>✳</b> SPRING BOOT <b>✳</b> REST API <b>✳</b> SQL <b>✳</b> ANGULAR <b>✳</b> DOCKER <b>✳</b> JAVA <b>✳</b> SPRING BOOT <b>✳</b> REST API <b>✳</b> SQL <b>✳</b></div>
     </section>
 
     <section class="content-section section-wrap">
-      <div class="section-heading"><div><p class="eyebrow pixel-font">SITE MAP</p><h2>Where to <span>next?</span></h2></div></div>
+      <div class="section-heading"><div><p class="eyebrow pixel-font">{{ ui().home.siteMap }}</p><h2>{{ ui().home.whereNext[0] }}<span>{{ ui().home.whereNext[1] }}</span></h2></div></div>
       <div class="page-index">
-        @for (page of pages; track page.path) {
+        @for (page of ui().home.pages; track page.path) {
           <a class="page-index-card" [routerLink]="page.path">
             <span class="project-meta mono">{{ page.number }}</span>
             <strong>{{ page.title }}</strong>
@@ -168,11 +170,13 @@ export class HomePage implements OnInit, OnDestroy {
   readonly music = inject(MusicService);
   readonly weather = inject(WeatherService);
   ago = timeAgo;
+  shipText = shipText;
+  readonly ui = UI;
   private stopMusic?: () => void;
 
   readonly shipLabel = computed(() => {
     const last = this.gh.latest();
-    return last ? `SHIPPED ${shortDate(last.date).toUpperCase()}` : 'SHIPPING';
+    return last ? UI().home.shipped(shortDate(last.date).toUpperCase()) : UI().home.shipping;
   });
 
   /** Plays before the headline track, so headline + list = the last 5 songs. */
@@ -183,7 +187,7 @@ export class HomePage implements OnInit, OnDestroy {
 
   readonly musicLabel = computed(() => {
     const t = this.music.current();
-    if (!t) return '♪ MUSIC';
+    if (!t) return UI().home.music;
     const text = `${t.name} · ${t.artist}`;
     return (t.nowPlaying ? '▶ ' : '♪ ') + (text.length > 26 ? text.slice(0, 25) + '…' : text);
   });
@@ -201,15 +205,4 @@ export class HomePage implements OnInit, OnDestroy {
   readonly email = EMAIL;
   readonly linkedInUrl = LINKEDIN_URL;
   readonly githubUrl = GITHUB_URL;
-
-  readonly pages = [
-    { number: '01', path: '/work', title: 'Work', blurb: 'Case studies from Nespresso and Metro, plus a personal project.' },
-    { number: '02', path: '/experience', title: 'Experience', blurb: '7 years across Build and Production teams.' },
-    { number: '03', path: '/about', title: 'About', blurb: 'Backend by craft, curious by nature.' },
-    { number: '04', path: '/skills', title: 'Skills', blurb: 'Java, Spring, databases, tooling and cloud.' },
-    { number: '05', path: '/education', title: 'Education', blurb: 'Degrees and certifications.' },
-    { number: '06', path: '/shipping', title: 'Shipping', blurb: 'Live commits, merges and releases from GitHub.' },
-    { number: '07', path: '/music', title: 'Music', blurb: "What's on the record player right now." },
-    { number: '08', path: '/contact', title: 'Contact', blurb: "Let's build something that matters." }
-  ];
 }

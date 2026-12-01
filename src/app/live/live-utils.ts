@@ -1,4 +1,6 @@
 import { LIVE_CONFIG } from '../config';
+import { LANG, locale } from '../i18n/lang';
+import { UI } from '../i18n/ui';
 
 export type LoadState = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -22,13 +24,14 @@ export async function cachedJson<T>(key: string, url: string, maxAgeMinutes = LI
   return data;
 }
 
-const rtf = new Intl.RelativeTimeFormat('en', { numeric: 'auto' });
+const formatters = { en: new Intl.RelativeTimeFormat('en', { numeric: 'auto' }), fr: new Intl.RelativeTimeFormat('fr', { numeric: 'auto' }) };
 
 export function timeAgo(date: Date | string | number): string {
   const then = new Date(date).getTime();
   const seconds = Math.round((then - Date.now()) / 1000);
   const abs = Math.abs(seconds);
-  if (abs < 60) return 'just now';
+  const rtf = formatters[LANG()];
+  if (abs < 60) return UI().time.justNow;
   if (abs < 3600) return rtf.format(Math.round(seconds / 60), 'minute');
   if (abs < 86400) return rtf.format(Math.round(seconds / 3600), 'hour');
   if (abs < 86400 * 30) return rtf.format(Math.round(seconds / 86400), 'day');
@@ -37,7 +40,7 @@ export function timeAgo(date: Date | string | number): string {
 }
 
 export function shortDate(date: Date | string): string {
-  return new Date(date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  return new Date(date).toLocaleDateString(locale(), { day: 'numeric', month: 'short' });
 }
 
 /** Local time in the configured city, e.g. "14:05". */

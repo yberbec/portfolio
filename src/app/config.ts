@@ -10,11 +10,12 @@ export const LIVE_CONFIG = {
     /** Repos to leave out of the feed and repo lists (profile-README repos and this portfolio's own repo). */
     excludeRepos: ['yberbec', 'Yahya-Berbeche', 'portfolio']
   },
-  lastfm: {
-    /** Your Last.fm username, e.g. 'yberbec'. Leave empty to show the setup card. */
-    user: 'yberbec',
-    /** A Last.fm API key (public, read-only). Create one at https://www.last.fm/api/account/create */
-    apiKey: 'ffecc9629df4c0e4c099cdcb040e332b'
+  music: {
+    /**
+     * Served by the Cloudflare Pages Function in functions/api/music.js, which reads your Spotify listening history.
+     * The Spotify keys are Cloudflare secrets, never in this file. See README → Music.
+     */
+    endpoint: '/api/music'
   },
   contact: {
     /**
