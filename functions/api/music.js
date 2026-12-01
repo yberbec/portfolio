@@ -68,8 +68,10 @@ async function spotify(token, path) {
   const response = await fetch('https://api.spotify.com/v1' + path, { headers: { Authorization: `Bearer ${token}` } });
   if (response.status === 204) return null; // nothing playing
   if (!response.ok) {
-    // Spotify explains refusals in { error: { message } }; keep it so the reason shows up in the API answer.
-    const reason = await response.json().then(b => b?.error?.message ?? '', () => '');
+    // Spotify explains refusals as { error: { message } } or as plain text; keep it so the reason shows up in the API answer.
+    const text = await response.text().catch(() => '');
+    let reason = text.trim().slice(0, 200);
+    try { reason = JSON.parse(text)?.error?.message ?? reason; } catch { /* plain text */ }
     throw new Error(`${path} ${response.status}${reason ? ': ' + reason : ''}`);
   }
   return response.json();
