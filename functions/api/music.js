@@ -23,7 +23,8 @@ export async function onRequestGet({ request, env, waitUntil }) {
   try {
     const token = await accessToken(env);
     const [now, recent, top, me] = await Promise.all([
-      spotify(token, '/me/player/currently-playing'),
+      // Optional: if Spotify refuses this one, the recent plays are still worth showing.
+      spotify(token, '/me/player/currently-playing').catch(() => null),
       spotify(token, `/me/player/recently-played?limit=${HISTORY}`),
       spotify(token, '/me/top/artists?time_range=short_term&limit=8').catch(() => null),
       spotify(token, '/me').catch(() => null)
@@ -66,7 +67,11 @@ async function accessToken(env) {
 async function spotify(token, path) {
   const response = await fetch('https://api.spotify.com/v1' + path, { headers: { Authorization: `Bearer ${token}` } });
   if (response.status === 204) return null; // nothing playing
-  if (!response.ok) throw new Error(`${path} ${response.status}`);
+  if (!response.ok) {
+    // Spotify explains refusals in { error: { message } }; keep it so the reason shows up in the API answer.
+    const reason = await response.json().then(b => b?.error?.message ?? '', () => '');
+    throw new Error(`${path} ${response.status}${reason ? ': ' + reason : ''}`);
+  }
   return response.json();
 }
 
