@@ -82,6 +82,7 @@ a.live-card:hover,a.live-card:focus-visible{transform:translateY(-3px);border-co
 @keyframes spin{to{transform:rotate(360deg)}}
 .track-list li{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 .track-list li:first-child{border-top:0;padding-top:0}
+.track-list li.ship-empty{display:block}
 .track-list img,.track-noart{width:38px;height:38px;border-radius:4px;object-fit:cover;background:var(--panel2);display:grid;place-items:center;color:var(--muted)}
 .track-list a{display:flex;flex-direction:column;min-width:0;font-size:13px}
 .track-list a b,.track-list a span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
