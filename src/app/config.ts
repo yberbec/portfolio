@@ -12,8 +12,8 @@ export const LIVE_CONFIG = {
   },
   music: {
     /**
-     * Served by the Cloudflare Pages Function in functions/api/music.js, which reads your Spotify listening history.
-     * The Spotify keys are Cloudflare secrets, never in this file. See README → Music.
+     * Served by the Cloudflare Pages Function in functions/api/music.js, which reads my public
+     * ListenBrainz profile (it records what I play on Spotify). No keys needed. See README → Music.
      */
     endpoint: '/api/music'
   },

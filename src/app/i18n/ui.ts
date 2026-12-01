@@ -58,7 +58,7 @@ const EN = {
     updatedLive: 'UPDATED LIVE',
     listening: '♪ LISTENING',
     unplugged: 'Record player unplugged',
-    unpluggedText: 'Music appears once Spotify is connected.',
+    unpluggedText: 'Music appears once ListenBrainz is connected.',
     playingNow: 'playing now',
     earlierPlays: 'Earlier plays',
     quiet: 'Quiet for now',
@@ -183,20 +183,20 @@ const EN = {
   music: {
     eyebrow: 'LIVE / MUSIC',
     title: ["What I'm ", 'playing.'],
-    side: 'VIA SPOTIFY',
+    side: 'SPOTIFY · VIA LISTENBRAINZ',
     notPlugged: "The record player isn't plugged in yet",
-    notPluggedText: "Spotify isn't connected to this site yet, so there's nothing to show for now.",
+    notPluggedText: "The music feed isn't connected to this site yet, so there's nothing to show for now.",
     nowPlaying: '▶ NOW PLAYING',
     lastPlayed: 'LAST PLAYED',
     quiet: 'The record player is quiet',
-    quietText: 'No plays yet. Songs show up here as soon as I listen on ',
-    error: "Spotify didn't answer.",
-    openProfile: 'Open my Spotify ↗',
+    quietText: 'No plays yet. Songs show up here a few minutes after I listen, via ',
+    error: "ListenBrainz didn't answer.",
+    openProfile: 'Open my ListenBrainz ↗',
     dropping: 'Dropping the needle…',
     lastPlays: (n: number) => `Last ${n} plays`,
     now: 'now',
-    topArtists: 'Top artists · last 4 weeks',
-    notEnough: 'Not enough listening yet to rank artists.'
+    topArtists: 'Top artists · this month',
+    notEnough: 'Not enough listening yet this month to rank artists (updated daily).'
   },
   weather: {
     sky: { clear: 'clear', cloudy: 'cloudy', fog: 'foggy', rain: 'rain', snow: 'snow', storm: 'storm' } as Record<string, string>
@@ -274,7 +274,7 @@ const FR: Ui = {
     updatedLive: 'MIS À JOUR EN DIRECT',
     listening: '♪ EN ÉCOUTE',
     unplugged: 'Tourne-disque débranché',
-    unpluggedText: 'La musique s’affiche une fois Spotify connecté.',
+    unpluggedText: 'La musique s’affiche une fois ListenBrainz connecté.',
     playingNow: 'en cours d’écoute',
     earlierPlays: 'Écoutes précédentes',
     quiet: 'Calme plat',
@@ -399,20 +399,20 @@ const FR: Ui = {
   music: {
     eyebrow: 'EN DIRECT / MUSIQUE',
     title: ['Ce que ', 'j’écoute.'],
-    side: 'VIA SPOTIFY',
+    side: 'SPOTIFY · VIA LISTENBRAINZ',
     notPlugged: 'Le tourne-disque n’est pas encore branché',
-    notPluggedText: 'Spotify n’est pas encore relié au site : rien à afficher pour l’instant.',
+    notPluggedText: 'Le flux musical n’est pas encore relié au site : rien à afficher pour l’instant.',
     nowPlaying: '▶ EN COURS D’ÉCOUTE',
     lastPlayed: 'DERNIÈRE ÉCOUTE',
     quiet: 'Le tourne-disque est silencieux',
-    quietText: 'Aucune écoute pour l’instant. Les morceaux apparaissent ici dès que j’écoute sur ',
-    error: 'Spotify n’a pas répondu.',
-    openProfile: 'Ouvrir mon Spotify ↗',
+    quietText: 'Aucune écoute pour l’instant. Les morceaux apparaissent ici quelques minutes après l’écoute, via ',
+    error: 'ListenBrainz n’a pas répondu.',
+    openProfile: 'Ouvrir mon ListenBrainz ↗',
     dropping: 'On pose le diamant…',
     lastPlays: (n: number) => `${n} dernière${n > 1 ? 's' : ''} écoute${n > 1 ? 's' : ''}`,
     now: 'maintenant',
-    topArtists: 'Artistes favoris · 4 dernières semaines',
-    notEnough: 'Pas encore assez d’écoutes pour classer les artistes.'
+    topArtists: 'Artistes favoris · ce mois-ci',
+    notEnough: 'Pas encore assez d’écoutes ce mois-ci pour classer les artistes (mis à jour chaque jour).'
   },
   weather: {
     sky: { clear: 'dégagé', cloudy: 'nuageux', fog: 'brumeux', rain: 'pluvieux', snow: 'neigeux', storm: 'orageux' }

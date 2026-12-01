@@ -111,7 +111,7 @@ export class ShippingPage implements OnInit {
         } @else if (music.state() === 'ready') {
           <div class="live-card live-empty">
             <h3>{{ t().music.quiet }}</h3>
-            <p>{{ t().music.quietText }}<a class="text-link" [href]="music.profileUrl()" target="_blank" rel="noopener noreferrer">Spotify ↗</a></p>
+            <p>{{ t().music.quietText }}<a class="text-link" [href]="music.profileUrl()" target="_blank" rel="noopener noreferrer">ListenBrainz ↗</a></p>
           </div>
         } @else if (music.state() === 'error') {
           <div class="live-card live-empty">{{ t().music.error }} <a class="text-link" [href]="music.profileUrl()" target="_blank" rel="noopener noreferrer">{{ t().music.openProfile }}</a></div>
@@ -122,7 +122,7 @@ export class ShippingPage implements OnInit {
         @if (music.history().length || music.topArtists().length) {
         <div class="ship-columns">
           <div class="live-card">
-            <div class="live-card-head"><h3>{{ t().music.lastPlays(music.history().length) }}</h3><a class="text-link" [href]="music.profileUrl()" target="_blank" rel="noopener noreferrer">Spotify ↗</a></div>
+            <div class="live-card-head"><h3>{{ t().music.lastPlays(music.history().length) }}</h3><a class="text-link" [href]="music.profileUrl()" target="_blank" rel="noopener noreferrer">ListenBrainz ↗</a></div>
             <ol class="track-list">
               @for (t of music.history(); track $index) {
                 <li>

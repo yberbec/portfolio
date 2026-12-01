@@ -28,7 +28,7 @@ const STORAGE_KEY = 'live:music:spotify-tracks';
 
 @Injectable({ providedIn: 'root' })
 export class MusicService {
-  /** False once /api/music says the Spotify secrets aren't set. */
+  /** False when /api/music isn't available (e.g. the function isn't deployed). */
   readonly configured = signal(true);
   readonly profileUrl = signal('https://open.spotify.com');
 
