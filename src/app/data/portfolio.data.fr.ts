@@ -1,5 +1,5 @@
 import type { CaseStudy, EducationItem, ExperienceItem, SkillGroup } from './portfolio.data';
-import { EDUCATION as EDUCATION_EN, PERSONAL_PROJECT as PERSONAL_PROJECT_EN } from './portfolio.data';
+import { EDUCATION as EDUCATION_EN, PERSONAL_PROJECTS as PERSONAL_PROJECTS_EN } from './portfolio.data';
 
 /** French version of portfolio.data.ts. Keep ids, numbers and URLs identical to the English file. */
 
@@ -105,11 +105,22 @@ export const CASE_STUDIES: CaseStudy[] = [
   }
 ];
 
-export const PERSONAL_PROJECT = {
-  ...PERSONAL_PROJECT_EN,
-  title: 'Application de collecte d’offres d’emploi',
-  description: 'Une application backend personnelle qui collecte des offres d’emploi, traite les résultats de recherche et les exporte pour analyse.'
-};
+export const PERSONAL_PROJECTS = [
+  {
+    ...PERSONAL_PROJECTS_EN[0],
+    title: 'Application de collecte d’offres d’emploi',
+    description: 'Une application backend personnelle qui collecte des offres d’emploi, traite les résultats de recherche et les exporte pour analyse.',
+    terminal: ['offres collectées', 'exportées en xlsx'],
+    bottom: 'OUTIL DE RECHERCHE D’EMPLOI'
+  },
+  {
+    ...PERSONAL_PROJECTS_EN[1],
+    title: 'Analyseur de code',
+    description: 'Un outil Java en ligne de commande qui analyse n’importe quel code source, depuis un dossier local ou une URL GitHub, et produit un rapport Markdown sur la qualité du code, l’architecture, les patrons de conception, les tests, la sécurité et la performance, avec une liste d’améliorations classées. Les fichiers secrets ne quittent jamais la machine.',
+    terminal: ['dépôt analysé', 'report.md généré'],
+    bottom: 'OUTIL DE REVUE DE CODE PAR IA'
+  }
+];
 
 export const EXPERIENCE: ExperienceItem[] = [
   {

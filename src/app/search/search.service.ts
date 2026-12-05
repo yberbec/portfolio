@@ -37,7 +37,7 @@ function buildIndex(ui: Ui, c: Content): SearchEntry[] {
   // Keywords list both languages so either one finds the page.
   const entries: SearchEntry[] = [
     page('home', ['/'], 'home start dev room welcome accueil bienvenue bureau', ui.home.intro),
-    page('work', ['/work'], 'projects portfolio case studies built projets etudes de cas realisations', blurb('/work') + ' ' + c.caseStudies.map(s => s.title).join(', ') + ', ' + c.personalProject.title + '.'),
+    page('work', ['/work'], 'projects portfolio case studies built projets etudes de cas realisations', blurb('/work') + ' ' + c.caseStudies.map(s => s.title).join(', ') + ', ' + c.personalProjects.map(p => p.title).join(', ') + '.'),
     page('experience', ['/experience'], 'jobs career journey worked employment history emplois carriere parcours', blurb('/experience') + ' ' + c.experience.map(e => `${e.role}, ${e.company} (${e.dates})`).join('; ') + '.'),
     page('about', ['/about'], 'about me bio profile who a propos profil', c.about.join(' ')),
     page('skills', ['/skills'], 'skills toolbox stack technologies tech competences outils', c.skills.map(s => `${s.label}: ${s.items}`).join('. ')),
@@ -56,8 +56,9 @@ function buildIndex(ui: Ui, c: Content): SearchEntry[] {
       text: [s.summary, s.context, ...s.contribution, s.outcome, ui.caseStudy.tech + ': ' + s.technologies.join(', ')].join(' ')
     });
   }
-  const p = c.personalProject;
-  entries.push({ section: 'Project', title: p.title, path: ['/work'], fragment: p.id, keywords: 'personal side project scraper projet personnel', text: p.description + ' ' + p.technologies.join(', ') });
+  for (const p of c.personalProjects) {
+    entries.push({ section: 'Project', title: p.title, path: ['/work'], fragment: p.id, keywords: 'personal side project projet personnel ' + p.repo, text: p.description + ' ' + p.technologies.join(', ') });
+  }
 
   for (const e of c.experience) {
     entries.push({ section: 'Experience', title: `${e.role} @ ${e.company}`, path: ['/experience'], fragment: e.id, keywords: e.location, text: `${e.dates}, ${e.location}. ${e.description} ${e.technologies.join(', ')}` });

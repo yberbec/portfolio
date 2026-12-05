@@ -61,11 +61,11 @@ const CARD_ART_FR: Record<string, Pick<CardArt, 'bottom' | 'chips'>> = {
             </div>
           </article>
         }
-        @let personal = content().personalProject;
+        @for (personal of content().personalProjects; track personal.id) {
         <article class="project-card" [id]="personal.id">
-          <div class="project-art art-jobs"><span class="art-tag pixel-font">{{ t().work.personal }}</span><div class="terminal"><span>$</span> job-scraper<br><b>✓</b> {{ t().work.terminal[0] }}<br><b>✓</b> {{ t().work.terminal[1] }}</div><span class="art-bottom mono">{{ t().work.jobTool }}</span></div>
+          <div class="project-art art-jobs"><span class="art-tag pixel-font">{{ t().work.personal }}</span><div class="terminal"><span>$</span> {{ personal.command }}<br><b>✓</b> {{ personal.terminal[0] }}<br><b>✓</b> {{ personal.terminal[1] }}</div><span class="art-bottom mono">{{ personal.bottom }}</span></div>
           <div class="project-info">
-            <div class="project-meta mono">SPRING BOOT · DOCKER · POSTGRESQL</div>
+            <div class="project-meta mono">{{ personal.meta }}</div>
             <h3>{{ personal.title }}</h3>
             <p>{{ personal.description }}</p>
             <div class="chips">@for (t of personal.technologies; track t) {<span>{{ t }}</span>}</div>
@@ -79,6 +79,7 @@ const CARD_ART_FR: Record<string, Pick<CardArt, 'bottom' | 'chips'>> = {
             }
           </div>
         </article>
+        }
       </div>
     </section>
 

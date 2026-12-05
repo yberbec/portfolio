@@ -153,13 +153,30 @@ export const CASE_STUDIES: CaseStudy[] = [
   }
 ];
 
-export const PERSONAL_PROJECT = {
-  id: 'job-scraper',
-  repo: 'job-scraping',
-  title: 'Job scraping application',
-  description: 'A personal backend application that collects job listings, processes search results and exports them for analysis.',
-  technologies: ['Spring Boot', 'PostgreSQL', 'Docker']
-};
+export const PERSONAL_PROJECTS = [
+  {
+    id: 'job-scraper',
+    repo: 'job-scraping',
+    title: 'Job scraping application',
+    description: 'A personal backend application that collects job listings, processes search results and exports them for analysis.',
+    technologies: ['Spring Boot', 'PostgreSQL', 'Docker'],
+    meta: 'SPRING BOOT · DOCKER · POSTGRESQL',
+    command: 'job-scraper',
+    terminal: ['jobs collected', 'exported to xlsx'],
+    bottom: 'JOB DISCOVERY TOOL'
+  },
+  {
+    id: 'code-analyzer',
+    repo: 'code-analyzer',
+    title: 'Code analyzer',
+    description: 'A Java command-line tool that reviews any codebase, from a local folder or a GitHub URL, and writes a Markdown report on code quality, architecture, design patterns, tests, security and performance, ending with ranked improvements. Secret files never leave the machine.',
+    technologies: ['Java 21', 'Maven', 'JUnit', 'Claude Code CLI'],
+    meta: 'JAVA 21 · MAVEN · JUNIT',
+    command: 'code-analyzer repo',
+    terminal: ['repo scanned', 'report.md written'],
+    bottom: 'AI CODE REVIEW TOOL'
+  }
+];
 
 export const EXPERIENCE: ExperienceItem[] = [
   {

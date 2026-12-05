@@ -7,7 +7,7 @@ const pick = (m: typeof en | typeof fr) => ({
   about: m.ABOUT_PARAGRAPHS,
   languagesNote: m.LANGUAGES_NOTE,
   caseStudies: m.CASE_STUDIES,
-  personalProject: m.PERSONAL_PROJECT,
+  personalProjects: m.PERSONAL_PROJECTS,
   experience: m.EXPERIENCE,
   skills: m.SKILLS,
   education: m.EDUCATION
